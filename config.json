@@ -1,0 +1,28 @@
+{
+  "BASE_URL": "http://10.4.1.141:8003/api/v2",
+  "API_TOKEN": "fkyIVsRDiwZzOj_vhwg_UFFBEWVNCKcET5pacie0",
+  "BASE_ID": "pdb2qjlkujb4bld",
+  "TABLE_IDS": {
+    "Engineers": "mu8lyr6gb7ib5vz",
+    "Equipments": "m59x2omec97hpjo",
+    "ChecklistRawData": "mefhik2pjcx5tve"
+  },
+  "REQUIRED_CONFIG_FIELDS": [
+    "ri",
+    "xy_scanner",
+    "head_type",
+    "mod_vit",
+    "sliding_stage",
+    "sample_chuck",
+    "ae"
+  ],
+  "WINDOW_TITLE": "📊 NocoDB Checklist Uploader v2",
+  "WINDOW_SIZE": "1100x950",
+  "DEFAULT_PAGE_SIZE": 30,
+  "MAX_PAGE_SIZE": 500,
+  "VISIBLE_TABLES": [
+    "Equipments",
+    "ChecklistRawData"
+  ],
+  "THEME": "dark"
+}

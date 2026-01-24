@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 import pandas as pd
-import os
+
 import threading
 import requests
 from datetime import datetime
@@ -12,25 +12,24 @@ from config import get_config
 from api.nocodb_client import NocoDBClient
 from ui.data_viewer import NocoDBViewer
 from ui.dialogs.table_selector import TableSelectorDialog
+from utils.excel_parser import parse_checklist_excel
 
 class ChecklistUploaderGUI:
     def __init__(self, root):
         self.root = root
-        self.root.title("📊 NocoDB Checklist Uploader v2")
-        self.root.geometry("1100x950")
+        
+        # 설정 로드
+        self.config = get_config()
+        
+        self.root.title(self.config.WINDOW_TITLE)
+        self.root.geometry(self.config.WINDOW_SIZE)
         self.root.resizable(True, True)
 
-        # 설정 (NocoDB API)
-        self.BASE_URL = "http://10.4.1.141:8003/api/v2"
-        self.API_TOKEN = "fkyIVsRDiwZzOj_vhwg_UFFBEWVNCKcET5pacie0"  # 기본값
-        self.BASE_ID = "pdb2qjlkujb4bld"
-        
-        # Table IDs (최신)
-        self.TABLE_IDS = {
-            "Engineers": "mu8lyr6gb7ib5vz",
-            "Equipments": "m59x2omec97hpjo",
-            "ChecklistRawData": "mefhik2pjcx5tve"
-        }
+        # NocoDB API 설정 (config에서 가져오기)
+        self.BASE_URL = self.config.BASE_URL
+        self.API_TOKEN = self.config.API_TOKEN
+        self.BASE_ID = self.config.BASE_ID
+        self.TABLE_IDS = self.config.TABLE_IDS
         
         # API 클라이언트 초기화
         self.api_client = NocoDBClient(self.BASE_URL, self.API_TOKEN)
@@ -42,7 +41,7 @@ class ChecklistUploaderGUI:
         self.equipment_info = {}
         self.measurement_data = pd.DataFrame()
         self.equipment_config = {}  # 장비 구성 선택값
-        self.required_config_fields = ['ri', 'xy_scanner', 'head_type', 'mod_vit', 'sliding_stage', 'sample_chuck', 'ae']
+        self.required_config_fields = self.config.REQUIRED_CONFIG_FIELDS
 
         self.setup_ui()
         
@@ -473,77 +472,34 @@ class ChecklistUploaderGUI:
     def extract_and_preview(self, filepath):
         """Excel 파일에서 정보 추출 및 미리보기"""
         try:
-            # Last 시트에서 장비 정보 추출
-            df_last = pd.read_excel(filepath, sheet_name='Last', header=None)
+            # Excel 파싱 (새 모듈 사용)
+            equipment_info, measurement_data = parse_checklist_excel(filepath)
             
-            equip_info = {}
+            self.equipment_info = equipment_info
+            self.measurement_data = measurement_data
             
-            # checklist_version 추출 (첫 행에서 "Industrial Check List v3.21.1" 같은 패턴)
-            for row_idx in range(min(5, len(df_last))):
-                for col_idx in range(min(15, len(df_last.columns))):
-                    cell_value = df_last.iloc[row_idx, col_idx]
-                    if pd.notna(cell_value) and 'Industrial Check List' in str(cell_value):
-                        # "Industrial Check List v3.21.1" -> "v3.21.1"
-                        version_str = str(cell_value).strip()
-                        if 'v' in version_str:
-                            equip_info['checklist_version'] = version_str.split('v')[-1].strip()
-                        break
-                if 'checklist_version' in equip_info:
-                    break
-            
-            if len(df_last) > 21 and len(df_last.columns) > 11 and pd.notna(df_last.iloc[21, 11]):
-                equip_info['model'] = str(df_last.iloc[21, 11]).strip()
-            if len(df_last) > 24 and len(df_last.columns) > 11 and pd.notna(df_last.iloc[24, 11]):
-                equip_info['sid'] = str(df_last.iloc[24, 11]).strip()
-            if len(df_last) > 30 and len(df_last.columns) > 11 and pd.notna(df_last.iloc[30, 11]):
-                date_val = df_last.iloc[30, 11]
-                if isinstance(date_val, (datetime, pd.Timestamp)):
-                    equip_info['end_date'] = date_val.strftime('%Y-%m-%d')
-                else:
-                    equip_info['end_date'] = str(date_val)
-            if len(df_last) > 33 and len(df_last.columns) > 11 and pd.notna(df_last.iloc[33, 11]):
-                equip_info['end_user'] = str(df_last.iloc[33, 11]).strip()
-            if len(df_last) > 36 and len(df_last.columns) > 11 and pd.notna(df_last.iloc[36, 11]):
-                equip_info['production_engineer'] = str(df_last.iloc[36, 11]).strip()
-            if len(df_last) > 39 and len(df_last.columns) > 11 and pd.notna(df_last.iloc[39, 11]):
-                equip_info['qc_engineer'] = str(df_last.iloc[39, 11]).strip()
-
-            self.equipment_info = equip_info
-
             # 기본 정보 표시 업데이트
             self.update_basic_info_display()
             
             # 모델에 따른 장비 구성 옵션 설정
-            if equip_info.get('model'):
-                self.update_config_for_model(equip_info['model'])
-
-            # 모델 시트에서 측정 데이터 추출 (전체 데이터, Trend 필터 제거)
-            excel_file = pd.ExcelFile(filepath)
-            model_sheet = equip_info.get('model', '')
+            if equipment_info.get('model'):
+                self.update_config_for_model(equipment_info['model'])
             
-            if model_sheet and model_sheet in excel_file.sheet_names:
-                df_data = pd.read_excel(filepath, sheet_name=model_sheet)
-                # Measurement가 있는 행만 추출 (Trend 필터 제거 - 전체 데이터)
-                df_filtered = df_data[df_data.get('Measurement', pd.Series()).notna()]
-                self.measurement_data = df_filtered
-                data_count = len(df_filtered)
-                trend_count = len(df_filtered[df_filtered.get('Trend', pd.Series()).notna()])
-            else:
-                self.measurement_data = pd.DataFrame()
-                data_count = 0
-                trend_count = 0
+            # 데이터 통계
+            data_count = len(measurement_data)
+            trend_count = len(measurement_data[measurement_data.get('Trend', pd.Series()).notna()]) if not measurement_data.empty else 0
 
             # Equipments 탭 미리보기
             equip_preview = "📋 Equipments 테이블 업로드 형태:\n\n"
             equip_preview += "=" * 60 + "\n"
             equip_preview += "[기본 정보]\n"
-            equip_preview += f"  Sid: {equip_info.get('sid', 'N/A')}\n"
-            equip_preview += f"  model: {equip_info.get('model', 'N/A')}\n"
-            equip_preview += f"  end_user: {equip_info.get('end_user', 'N/A')}\n"
-            equip_preview += f"  end_date: {equip_info.get('end_date', 'N/A')}\n"
-            equip_preview += f"  production_engineer: {equip_info.get('production_engineer', 'N/A')}\n"
-            equip_preview += f"  qc_engineer: {equip_info.get('qc_engineer', 'N/A')}\n"
-            equip_preview += f"  checklist_version: {equip_info.get('checklist_version', 'N/A')}\n"
+            equip_preview += f"  Sid: {equipment_info.get('sid', 'N/A')}\n"
+            equip_preview += f"  model: {equipment_info.get('model', 'N/A')}\n"
+            equip_preview += f"  end_user: {equipment_info.get('end_user', 'N/A')}\n"
+            equip_preview += f"  end_date: {equipment_info.get('end_date', 'N/A')}\n"
+            equip_preview += f"  production_engineer: {equipment_info.get('production_engineer', 'N/A')}\n"
+            equip_preview += f"  qc_engineer: {equipment_info.get('qc_engineer', 'N/A')}\n"
+            equip_preview += f"  checklist_version: {equipment_info.get('checklist_version', 'N/A')}\n"
             equip_preview += f"  approval_status: 대기\n"
             equip_preview += "\n[장비 구성] - 위 콤보박스에서 선택 필요\n"
             
@@ -560,7 +516,7 @@ class ChecklistUploaderGUI:
             data_preview += "=" * 60 + "\n\n"
             
             if data_count > 0:
-                data_preview += f"Equipment SID: {equip_info.get('sid', 'N/A')}\n\n"
+                data_preview += f"Equipment SID: {equipment_info.get('sid', 'N/A')}\n\n"
                 data_preview += "첫 3개 레코드 미리보기:\n"
                 data_preview += "-" * 60 + "\n"
                 
@@ -584,7 +540,7 @@ class ChecklistUploaderGUI:
             
             self.update_preview(self.data_text, data_preview)
             
-            self.log(f"✅ 정보 추출 완료: SID {equip_info.get('sid', 'N/A')}, 전체 {data_count}건 (Trend {trend_count}건)")
+            self.log(f"✅ 정보 추출 완료: SID {equipment_info.get('sid', 'N/A')}, 전체 {data_count}건 (Trend {trend_count}건)")
             
             # 미리보기 버튼 활성화
             self.preview_upload_btn.config(state='normal')

@@ -38,6 +38,12 @@ class AppConfig:
     DEFAULT_PAGE_SIZE: int = 50
     MAX_PAGE_SIZE: int = 500
     
+    # 테이블 표시 설정
+    VISIBLE_TABLES: list = field(default_factory=lambda: ['Equipments', 'ChecklistRawData'])
+    
+    # 테마 설정
+    THEME: str = "dark"
+    
     @classmethod
     def load_from_file(cls, path: str) -> 'AppConfig':
         """JSON 파일에서 설정 로드"""
@@ -62,7 +68,9 @@ class AppConfig:
                 'WINDOW_TITLE': self.WINDOW_TITLE,
                 'WINDOW_SIZE': self.WINDOW_SIZE,
                 'DEFAULT_PAGE_SIZE': self.DEFAULT_PAGE_SIZE,
-                'MAX_PAGE_SIZE': self.MAX_PAGE_SIZE
+                'MAX_PAGE_SIZE': self.MAX_PAGE_SIZE,
+                'VISIBLE_TABLES': self.VISIBLE_TABLES,
+                'THEME': self.THEME
             }
             with open(path, 'w', encoding='utf-8') as f:
                 json.dump(data, f, indent=2, ensure_ascii=False)

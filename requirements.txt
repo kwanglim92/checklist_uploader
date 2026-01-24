@@ -1,0 +1,24 @@
+# NocoDB Production Management Tool - Requirements
+
+# Core Dependencies
+pandas>=2.0.0
+openpyxl>=3.1.0
+requests>=2.31.0
+
+# Phase 1: Tkinter (현재)
+# tkinter는 Python 내장 모듈
+
+# Phase 2: PySide6
+PySide6>=6.6.0
+PySide6-Addons>=6.6.0
+PySide6-Essentials>=6.6.0
+
+# Phase 2+: Async HTTP
+httpx>=0.25.0
+
+# Phase 3: File Watching
+watchdog>=3.0.0
+
+# Development
+# pytest>=7.4.0
+# black>=23.0.0

@@ -247,3 +247,16 @@ class NocoDBClient:
         """API 토큰 업데이트"""
         self.api_token = new_token
         self._headers = {"xc-token": new_token}
+
+    # ========== SID Workflow Helpers ==========
+
+    def get_equipment_by_sid(self, table_id: str, sid: str) -> APIResponse:
+        """
+        SID로 장비 정보 조회
+        """
+        try:
+            # where 파라미터: (Field,eq,Value)
+            where_clause = f"(sid,eq,{sid})"
+            return self.get_records(table_id, where=where_clause, limit=1)
+        except Exception as e:
+            return APIResponse(success=False, error=str(e))

@@ -1,0 +1,246 @@
+/* 
+ * Dark Theme for NocoDB Checklist Uploader
+ * Modern dark color scheme
+ */
+
+/* ========== Main Window ========== */
+QMainWindow {
+    background-color: #1e1e1e;
+    color: #e0e0e0;
+}
+
+QWidget {
+    background-color: #1e1e1e;
+    color: #e0e0e0;
+}
+
+/* ========== Group Boxes ========== */
+QGroupBox {
+    border: 1px solid #3c3c3c;
+    border-radius: 6px;
+    margin-top: 12px;
+    padding-top: 12px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    padding: 0 8px;
+    color: #4fc3f7;
+}
+
+/* ========== Buttons ========== */
+QPushButton {
+    background-color: #0e639c;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-weight: bold;
+    min-height: 28px;
+}
+
+QPushButton:hover {
+    background-color: #1177bb;
+}
+
+QPushButton:pressed {
+    background-color: #0d5a8f;
+}
+
+QPushButton:disabled {
+    background-color: #3c3c3c;
+    color: #888888;
+}
+
+/* ========== Line Edits ========== */
+QLineEdit {
+    background-color: #2d2d2d;
+    border: 1px solid #3c3c3c;
+    border-radius: 4px;
+    padding: 6px;
+    color: #e0e0e0;
+    selection-background-color: #0e639c;
+}
+
+QLineEdit:focus {
+    border: 1px solid #0e639c;
+}
+
+QLineEdit:disabled {
+    background-color: #252525;
+    color: #666666;
+}
+
+/* ========== Text Edits ========== */
+QTextEdit, QPlainTextEdit {
+    background-color: #2d2d2d;
+    border: 1px solid #3c3c3c;
+    border-radius: 4px;
+    color: #e0e0e0;
+    selection-background-color: #0e639c;
+}
+
+/* ========== Combo Boxes ========== */
+QComboBox {
+    background-color: #2d2d2d;
+    border: 1px solid #3c3c3c;
+    border-radius: 4px;
+    padding: 6px;
+    color: #e0e0e0;
+    min-height: 24px;
+}
+
+QComboBox:hover {
+    border: 1px solid #0e639c;
+}
+
+QComboBox::drop-down {
+    border: none;
+    width: 20px;
+}
+
+QComboBox::down-arrow {
+    image: none;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 6px solid #e0e0e0;
+    margin-right: 8px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #2d2d2d;
+    border: 1px solid #3c3c3c;
+    selection-background-color: #0e639c;
+    color: #e0e0e0;
+}
+
+/* ========== Tab Widget ========== */
+QTabWidget::pane {
+    border: 1px solid #3c3c3c;
+    border-radius: 4px;
+    background-color: #2d2d2d;
+}
+
+QTabBar::tab {
+    background-color: #2d2d2d;
+    border: 1px solid #3c3c3c;
+    border-bottom: none;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    padding: 8px 16px;
+    margin-right: 2px;
+    color: #a0a0a0;
+}
+
+QTabBar::tab:selected {
+    background-color: #0e639c;
+    color: white;
+}
+
+QTabBar::tab:hover:!selected {
+    background-color: #3c3c3c;
+    color: #e0e0e0;
+}
+
+/* ========== Labels ========== */
+QLabel {
+    color: #e0e0e0;
+    background-color: transparent;
+}
+
+/* ========== Status Bar ========== */
+QStatusBar {
+    background-color: #252525;
+    color: #e0e0e0;
+    border-top: 1px solid #3c3c3c;
+}
+
+/* ========== Scroll Bars ========== */
+QScrollBar:vertical {
+    background-color: #2d2d2d;
+    width: 12px;
+    border-radius: 6px;
+}
+
+QScrollBar::handle:vertical {
+    background-color: #555555;
+    border-radius: 6px;
+    min-height: 20px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background-color: #666666;
+}
+
+QScrollBar:horizontal {
+    background-color: #2d2d2d;
+    height: 12px;
+    border-radius: 6px;
+}
+
+QScrollBar::handle:horizontal {
+    background-color: #555555;
+    border-radius: 6px;
+    min-width: 20px;
+}
+
+QScrollBar::handle:horizontal:hover {
+    background-color: #666666;
+}
+
+QScrollBar::add-line, QScrollBar::sub-line {
+    background: none;
+    border: none;
+}
+
+/* ========== Progress Bar ========== */
+QProgressBar {
+    background-color: #2d2d2d;
+    border: 1px solid #3c3c3c;
+    border-radius: 4px;
+    text-align: center;
+    color: #e0e0e0;
+}
+
+QProgressBar::chunk {
+    background-color: #0e639c;
+    border-radius: 3px;
+}
+
+/* ========== Table View ========== */
+QTableView {
+    background-color: #2d2d2d;
+    alternate-background-color: #252525;
+    border: 1px solid #3c3c3c;
+    gridline-color: #3c3c3c;
+    color: #e0e0e0;
+    selection-background-color: #0e639c;
+}
+
+QHeaderView::section {
+    background-color: #252525;
+    color: #e0e0e0;
+    padding: 6px;
+    border: 1px solid #3c3c3c;
+    font-weight: bold;
+}
+
+QHeaderView::section:hover {
+    background-color: #3c3c3c;
+}
+
+/* ========== Message Box ========== */
+QMessageBox {
+    background-color: #1e1e1e;
+}
+
+QMessageBox QLabel {
+    color: #e0e0e0;
+}
+
+QMessageBox QPushButton {
+    min-width: 80px;
+}
